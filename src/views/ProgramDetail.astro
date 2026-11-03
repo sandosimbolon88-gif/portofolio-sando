@@ -1,0 +1,202 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cover from '../components/Cover.astro';
+import Icon from '../components/Icon.astro';
+import type { Program } from '../data/programs';
+import { getProgramPhotos } from '../lib/photos';
+import { href, useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  program: Program;
+  lang: Lang;
+}
+const { program: p, lang } = Astro.props;
+const t = useT(lang);
+const photos = getProgramPhotos(p.slug);
+const [cover, ...rest] = photos;
+const caption = (file: string) => p.captions?.[file]?.[lang] ?? '';
+// Versi besar (sudah dikompres) untuk dibuka saat foto galeri diklik.
+const large = await Promise.all(rest.map((ph) => getImage({ src: ph.src, width: 1800, format: 'webp' })));
+---
+
+<Base lang={lang} path={`/program/${p.slug}/`} title={p.title[lang]} description={p.summary[lang]}>
+  <article>
+    <header class="head">
+      <div class="container">
+        <a class="back" href={`${href(lang, '/')}#program`}><Icon name="arrowLeft" size={16} /> {t('program.back')}</a>
+        <span class="eyebrow">{p.context[lang]}</span>
+        <h1>{p.title[lang]}</h1>
+        <p class="lead">{p.summary[lang]}</p>
+        <p class="period"><Icon name="calendar" size={16} /> {p.period[lang]}</p>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="hero-media">
+        <Cover
+          photo={cover?.src}
+          alt={cover ? caption(cover.file) || p.title[lang] : p.title[lang]}
+          icon={p.icon}
+          tone={p.tone}
+          ratio={cover ? "16 / 8" : "16 / 5"}
+          widths={[640, 1024, 1600]}
+          sizes="(max-width: 1120px) 100vw, 1080px"
+          eager
+          label={cover ? undefined : t('program.nophoto')}
+        />
+      </div>
+
+      <div class="content">
+        <div class="prose">
+          {p.body.map((para) => <p>{para[lang]}</p>)}
+        </div>
+        <aside class="highlights">
+          <h2>{t('program.highlights')}</h2>
+          <ul>
+            {
+              p.highlights.map((h) => (
+                <li>
+                  <Icon name="check" size={18} />
+                  <span>{h[lang]}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </aside>
+      </div>
+
+      {
+        rest.length > 0 && (
+          <section class="gallery-wrap">
+            <h2>{t('program.gallery')}</h2>
+            <div class="gallery">
+              {rest.map((ph, i) => (
+                <figure>
+                  <a href={large[i].src} target="_blank" rel="noopener">
+                    <Image
+                      src={ph.src}
+                      alt={caption(ph.file) || p.title[lang]}
+                      widths={[400, 700, 1000]}
+                      sizes="(max-width: 720px) 100vw, 360px"
+                    />
+                  </a>
+                  {caption(ph.file) && <figcaption>{caption(ph.file)}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {p.photoCredit && <p class="credit">{t('program.photocredit')}: {p.photoCredit[lang]}</p>}
+    </div>
+  </article>
+</Base>
+
+<style>
+  .head {
+    padding-block: 40px 32px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+  }
+  .back + .eyebrow {
+    display: block;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    max-width: 22ch;
+  }
+  .period {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ocean);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .hero-media {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .content {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 2rem 3.5rem;
+    padding-block: 48px;
+  }
+  .prose p {
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+  }
+  .highlights {
+    align-self: start;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+  }
+  .highlights h2 {
+    font-size: 1.2rem;
+  }
+  .highlights ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .highlights li {
+    display: flex;
+    gap: 0.6rem;
+    font-size: 0.98rem;
+    color: var(--ink-soft);
+  }
+  .highlights li :global(svg) {
+    color: var(--leaf);
+    flex: none;
+    margin-top: 4px;
+  }
+  .gallery-wrap h2 {
+    font-size: 1.5rem;
+  }
+  .gallery {
+    columns: 3 280px;
+    column-gap: 1rem;
+  }
+  figure {
+    margin: 0 0 1rem;
+    break-inside: avoid;
+  }
+  figure img,
+  figure :global(img) {
+    border-radius: var(--radius);
+    width: 100%;
+  }
+  figcaption {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+  .credit {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 1rem;
+  }
+  article {
+    padding-bottom: 72px;
+  }
+  @media (max-width: 860px) {
+    .content {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

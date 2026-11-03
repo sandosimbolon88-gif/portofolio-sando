@@ -1,0 +1,11 @@
+---
+import ProgramDetail from '../../../views/ProgramDetail.astro';
+import { programs } from '../../../data/programs';
+
+export function getStaticPaths() {
+  return programs.map((program) => ({ params: { slug: program.slug }, props: { program } }));
+}
+const { program } = Astro.props;
+---
+
+<ProgramDetail program={program} lang="en" />

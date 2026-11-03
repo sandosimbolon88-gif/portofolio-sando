@@ -1,0 +1,110 @@
+---
+// Sampul program: foto kalau ada, kalau belum ada tampil ilustrasi ikon berwarna.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  photo?: ImageMetadata;
+  alt: string;
+  icon: string;
+  tone: 'forest' | 'ocean' | 'leaf' | 'earth';
+  ratio?: string;
+  widths?: number[];
+  sizes?: string;
+  eager?: boolean;
+  label?: string;
+}
+const {
+  photo,
+  alt,
+  icon,
+  tone,
+  ratio = '4 / 3',
+  widths = [480, 800, 1200],
+  sizes = '(max-width: 720px) 100vw, 400px',
+  eager = false,
+  label,
+} = Astro.props;
+---
+
+<div class:list={['cover', `tone-${tone}`, { 'has-photo': photo }]} style={`aspect-ratio: ${ratio}`}>
+  {
+    photo ? (
+      <Image
+        src={photo}
+        alt={alt}
+        widths={widths}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+      />
+    ) : (
+      <div class="placeholder" role="img" aria-label={alt}>
+        <svg class="waves" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 210 C 80 180 140 240 220 215 S 340 175 400 200 V300 H0Z" />
+          <path d="M0 245 C 90 220 150 270 240 250 S 350 225 400 240 V300 H0Z" />
+        </svg>
+        <Icon name={icon} size={64} class="ph-icon" />
+        {label && <span class="ph-label">{label}</span>}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .cover {
+    position: relative;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--sky);
+  }
+  .cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgb(255 255 255 / 92%);
+  }
+  .tone-forest .placeholder {
+    background: linear-gradient(150deg, #2f7a5c, #164534);
+  }
+  .tone-ocean .placeholder {
+    background: linear-gradient(150deg, #2c8aa6, #144a60);
+  }
+  .tone-leaf .placeholder {
+    background: linear-gradient(150deg, #6aaf73, #2a6a49);
+  }
+  .tone-earth .placeholder {
+    background: linear-gradient(150deg, #a98657, #5b4429);
+  }
+  .waves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .waves path {
+    fill: rgb(255 255 255 / 9%);
+  }
+  .waves path + path {
+    fill: rgb(255 255 255 / 7%);
+  }
+  .ph-icon {
+    position: relative;
+    stroke-width: 1.2;
+  }
+  .ph-label {
+    position: absolute;
+    bottom: 12px;
+    right: 14px;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+  }
+</style>

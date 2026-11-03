@@ -1,0 +1,96 @@
+---
+import Cover from './Cover.astro';
+import Icon from './Icon.astro';
+import type { Program } from '../data/programs';
+import { getProgramPhotos } from '../lib/photos';
+import { href, useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  program: Program;
+  lang: Lang;
+}
+const { program: p, lang } = Astro.props;
+const t = useT(lang);
+const photos = getProgramPhotos(p.slug);
+const link = href(lang, `/program/${p.slug}/`);
+---
+
+<article class="card">
+  <a href={link} class="media" tabindex="-1" aria-hidden="true">
+    <Cover photo={photos[0]?.src} alt={p.title[lang]} icon={p.icon} tone={p.tone} />
+  </a>
+  <div class="body">
+    <p class="context">{p.context[lang]}</p>
+    <h3><a href={link}>{p.title[lang]}</a></h3>
+    <p class="summary">{p.summary[lang]}</p>
+    <span class="more">{t('program.readmore')} <Icon name="arrowRight" size={16} /></span>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+  }
+  .card:hover :global(img) {
+    transform: scale(1.03);
+  }
+  .card :global(img) {
+    transition: transform 0.4s ease;
+  }
+  .media {
+    display: block;
+  }
+  .body {
+    padding: 1.2rem 1.3rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .context {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ocean);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.02em;
+  }
+  h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .summary {
+    color: var(--muted);
+    font-size: 0.96rem;
+    margin-bottom: 1rem;
+  }
+  .more {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--accent);
+  }
+</style>

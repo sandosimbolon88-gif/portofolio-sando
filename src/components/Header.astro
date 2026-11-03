@@ -1,0 +1,218 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+import { href, useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  altPath?: string;
+}
+const { lang, path, altPath } = Astro.props;
+const t = useT(lang);
+const home = href(lang, '/');
+
+const links = [
+  { label: t('nav.about'), to: `${home}#tentang` },
+  { label: t('nav.programs'), to: `${home}#program` },
+  { label: t('nav.experience'), to: `${home}#pengalaman` },
+  { label: t('nav.education'), to: `${home}#pendidikan` },
+  { label: t('nav.blog'), to: href(lang, '/blog/') },
+  { label: t('nav.contact'), to: `${home}#kontak` },
+];
+const target = altPath ?? path;
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href={home} class="brand" aria-label={profile.name}>
+      <span class="brand-mark" aria-hidden="true">{profile.initials}</span>
+      <span class="brand-name">{profile.name}</span>
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul>
+        {links.map((l) => (
+          <li>
+            <a href={l.to}>{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <div class="lang" role="group" aria-label={t('lang.switch')}>
+        <a href={href('id', target)} aria-current={lang === 'id' ? 'true' : undefined} hreflang="id" lang="id">ID</a>
+        <a href={href('en', target)} aria-current={lang === 'en' ? 'true' : undefined} hreflang="en" lang="en">EN</a>
+      </div>
+      <button class="menu-btn" type="button" aria-controls="site-nav" aria-expanded="false">
+        <span class="sr-only">{t('nav.menu')}</span>
+        <Icon name="menu" class="i-open" />
+        <Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const nav = document.getElementById('site-nav');
+  if (btn && nav) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('open', open);
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 68px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+    min-width: 0;
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--forest), var(--ocean));
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    flex: none;
+  }
+  .brand-name {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav {
+    margin-left: auto;
+  }
+  .nav ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav a {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .nav a:hover {
+    color: var(--accent);
+    background: var(--surface);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .lang {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .lang a {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .lang a[aria-current='true'] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .menu-btn {
+    display: none;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-btn :global(.i-close) {
+    display: none;
+  }
+  .menu-btn[aria-expanded='true'] :global(.i-open) {
+    display: none;
+  }
+  .menu-btn[aria-expanded='true'] :global(.i-close) {
+    display: block;
+  }
+
+  @media (max-width: 960px) {
+    .menu-btn {
+      display: grid;
+    }
+    .actions {
+      margin-left: auto;
+    }
+    .nav {
+      position: absolute;
+      inset: 68px 0 auto 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      display: none;
+      box-shadow: var(--shadow);
+    }
+    .nav.open {
+      display: block;
+    }
+    .nav ul {
+      flex-direction: column;
+      padding: 0.75rem 20px 1.25rem;
+    }
+    .nav a {
+      padding: 0.8rem 0.5rem;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+    }
+  }
+  @media (max-width: 420px) {
+    .brand-name {
+      display: none;
+    }
+  }
+</style>

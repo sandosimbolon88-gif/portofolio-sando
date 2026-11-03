@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { useT } from '../i18n/ui';
+const t = useT('id');
+const tEn = useT('en');
+---
+
+<Base lang="id" path="/404/" title={t('notfound.title')}>
+  <section class="section">
+    <div class="container" style="text-align:center">
+      <p class="eyebrow">404</p>
+      <h1>{t('notfound.title')}</h1>
+      <p class="lead" style="margin-inline:auto">{t('notfound.body')}</p>
+      <p class="lead" style="margin-inline:auto" lang="en">{tEn('notfound.body')}</p>
+      <p style="margin-top:2rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn--primary" href="/">{t('notfound.home')}</a>
+        <a class="btn btn--ghost" href="/en/" lang="en">{tEn('notfound.home')}</a>
+      </p>
+    </div>
+  </section>
+</Base>

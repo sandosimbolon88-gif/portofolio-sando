@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { postSlug, readingMinutes, type Post } from '../lib/blog';
+import { href, useT, formatDate, type Lang } from '../i18n/ui';
+
+interface Props {
+  post: Post;
+  lang: Lang;
+}
+const { post, lang } = Astro.props;
+const t = useT(lang);
+const { Content } = await render(post);
+const slug = postSlug(post);
+const altPath = post.data.translation ? `/blog/${post.data.translation}/` : '/blog/';
+---
+
+<Base
+  lang={lang}
+  path={`/blog/${slug}/`}
+  altPath={altPath}
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.cover?.src}
+>
+  <article class="section">
+    <div class="container narrow">
+      <a class="back" href={href(lang, '/blog/')}><Icon name="arrowLeft" size={16} /> {t('blog.back')}</a>
+      <p class="meta">
+        {formatDate(post.data.date, lang)} · {readingMinutes(post.body)} {t('blog.readtime')}
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="lead">{post.data.description}</p>
+      {
+        post.data.cover && (
+          <Image
+            class="cover"
+            src={post.data.cover}
+            alt={post.data.coverAlt ?? ''}
+            widths={[640, 1024, 1400]}
+            sizes="(max-width: 780px) 100vw, 760px"
+            loading="eager"
+          />
+        )
+      }
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .narrow {
+    max-width: 800px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+  }
+  .meta {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ocean);
+    margin-bottom: 0.5rem;
+  }
+  .narrow :global(.cover) {
+    border-radius: var(--radius-lg);
+    margin: 2rem 0;
+    width: 100%;
+  }
+  .prose {
+    margin-top: 2rem;
+    font-size: 1.08rem;
+  }
+</style>

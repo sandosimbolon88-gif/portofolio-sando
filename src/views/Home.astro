@@ -1,0 +1,665 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProgramCard from '../components/ProgramCard.astro';
+import { profile } from '../data/profile';
+import { programs } from '../data/programs';
+import { experience, education } from '../data/experience';
+import { getProfilePhoto } from '../lib/photos';
+import { getPosts, postSlug } from '../lib/blog';
+import { href, useT, formatDate, type Lang, type L } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const txt = (v: string | L) => (typeof v === 'string' ? v : v[lang]);
+
+const portrait = getProfilePhoto();
+const mainPrograms = programs.filter((p) => p.category === 'program');
+const research = programs.filter((p) => p.category === 'research');
+const current = experience.filter((e) => !e.earlier);
+const earlier = experience.filter((e) => e.earlier);
+const posts = (await getPosts(lang)).slice(0, 3);
+---
+
+<Base lang={lang} path="/">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <span class="eyebrow">{profile.title[lang]}</span>
+        <h1>{profile.name}</h1>
+        <p class="lead">{profile.tagline[lang]}</p>
+        <div class="hero-cta">
+          <a class="btn btn--primary" href="#program">{t('hero.cta.programs')} <Icon name="arrowRight" size={18} /></a>
+          <a class="btn btn--ghost" href="#kontak">{t('hero.cta.contact')}</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden={portrait ? undefined : 'true'}>
+        <div class="blob"></div>
+        <div class="portrait">
+          {
+            portrait ? (
+              <Image src={portrait} alt={profile.name} widths={[320, 520, 720]} sizes="(max-width: 860px) 260px, 360px" loading="eager" />
+            ) : (
+              <span class="monogram">{profile.initials}</span>
+            )
+          }
+        </div>
+        <span class="chip chip-1"><Icon name="turtle" size={18} /> {lang === 'id' ? 'Konservasi' : 'Conservation'}</span>
+        <span class="chip chip-2"><Icon name="droplet" size={18} /> {lang === 'id' ? 'Riset air' : 'Water research'}</span>
+        <span class="chip chip-3"><Icon name="network" size={18} /> CSV · SROI</span>
+      </div>
+    </div>
+    <svg class="hero-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 64 C 240 120 480 0 720 40 S 1200 120 1440 56 V120 H0Z" />
+    </svg>
+  </section>
+
+  <!-- ANGKA DAMPAK -->
+  <section class="stats" aria-label={t('section.impact')}>
+    <div class="container">
+      <ul class="stat-grid">
+        {
+          profile.stats.map((s) => (
+            <li>
+              <strong>{lang === 'id' ? s.value : s.valueEn}</strong>
+              <span>{s.label[lang]}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- TENTANG -->
+  <section id="tentang" class="section">
+    <div class="container about">
+      <div>
+        <span class="eyebrow">{t('nav.about')}</span>
+        <h2>{t('section.about')}</h2>
+      </div>
+      <div class="about-body">
+        {profile.about.map((para) => <p>{para[lang]}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRAM -->
+  <section id="program" class="section section--alt">
+    <div class="container">
+      <span class="eyebrow">{t('nav.programs')}</span>
+      <h2>{t('section.programs')}</h2>
+      <p class="lead">{t('section.programs.lead')}</p>
+
+      <h3 class="group-title"><Icon name="leaf" size={20} /> {t('section.programs.program')}</h3>
+      <div class="card-grid">
+        {mainPrograms.map((p) => <ProgramCard program={p} lang={lang} />)}
+      </div>
+
+      <h3 class="group-title"><Icon name="flask" size={20} /> {t('section.programs.research')}</h3>
+      <div class="card-grid">
+        {research.map((p) => <ProgramCard program={p} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- PENGALAMAN -->
+  <section id="pengalaman" class="section">
+    <div class="container">
+      <span class="eyebrow">{t('nav.experience')}</span>
+      <h2>{t('section.experience')}</h2>
+      <ol class="timeline">
+        {
+          current.map((e) => (
+            <li>
+              <div class="tl-head">
+                <h3>{e.role[lang]}</h3>
+                <span class="period">{e.period[lang]}</span>
+              </div>
+              <p class="org">{e.org}</p>
+              <ul class="points">
+                {e.points.map((pt) => <li>{pt[lang]}</li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+
+      <h3 class="sub">{t('section.experience.earlier')}</h3>
+      <div class="earlier">
+        {
+          earlier.map((e) => (
+            <article>
+              <span class="period">{e.period[lang]}</span>
+              <h4>{e.role[lang]}</h4>
+              <p class="org">{e.org}</p>
+              {e.points.map((pt) => <p class="small">{pt[lang]}</p>)}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- PENDIDIKAN & SERTIFIKASI -->
+  <section id="pendidikan" class="section section--alt">
+    <div class="container edu-grid">
+      <div>
+        <span class="eyebrow">{t('nav.education')}</span>
+        <h2>{t('section.education')}</h2>
+        <ol class="edu">
+          {
+            education.map((ed) => (
+              <li>
+                <span class="period">{ed.period[lang]}</span>
+                <h3>{ed.degree[lang]}</h3>
+                <p class="org">{ed.school}</p>
+                {ed.points.map((pt) => <p class="small">{pt[lang]}</p>)}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div>
+        <h2 class="certs-title">{t('section.certs')}</h2>
+        <ul class="certs">
+          {
+            profile.certifications.map((c) => (
+              <li>
+                <Icon name="award" size={22} />
+                <div>
+                  <strong>{txt(c.name)}</strong>
+                  {(txt(c.issuer) || c.year) && (
+                    <span>{[txt(c.issuer), c.year].filter(Boolean).join(' · ')}</span>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- KOMPETENSI -->
+  <section class="section">
+    <div class="container">
+      <h2>{t('section.skills')}</h2>
+      <div class="skills">
+        {
+          profile.skills.map((g) => (
+            <div class="skill-group">
+              <h3>{g.group[lang]}</h3>
+              <ul>
+                {g.items.map((s) => (
+                  <li class="tag">{s[lang]}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ARTIKEL -->
+  {
+    posts.length > 0 && (
+      <section class="section section--alt">
+        <div class="container">
+          <div class="row-head">
+            <h2>{t('section.blog')}</h2>
+            <a href={href(lang, '/blog/')}>
+              {t('blog.all')} <Icon name="arrowRight" size={16} />
+            </a>
+          </div>
+          <div class="posts">
+            {posts.map((p) => (
+              <a class="post" href={href(lang, `/blog/${postSlug(p)}/`)}>
+                <span class="period">{formatDate(p.data.date, lang)}</span>
+                <h3>{p.data.title}</h3>
+                <p class="small">{p.data.description}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- KONTAK -->
+  <section id="kontak" class="section contact">
+    <div class="container contact-inner">
+      <h2>{t('section.contact')}</h2>
+      <p class="lead">{t('section.contact.lead')}</p>
+      <div class="contact-links">
+        <a class="btn btn--primary" href={`mailto:${profile.email}`}><Icon name="mail" size={18} /> {profile.email}</a>
+        <a class="btn btn--ghost" href={profile.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" size={18} /> {profile.linkedinLabel}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* HERO */
+  .hero {
+    position: relative;
+    padding-block: clamp(48px, 8vw, 96px) clamp(80px, 10vw, 130px);
+    background:
+      radial-gradient(900px 500px at 85% 10%, color-mix(in srgb, var(--sky) 80%, transparent), transparent 70%),
+      radial-gradient(700px 400px at 0% 100%, color-mix(in srgb, var(--leaf) 16%, transparent), transparent 70%),
+      var(--bg);
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .hero h1 {
+    margin-bottom: 0.4em;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .hero-art {
+    position: relative;
+    justify-self: center;
+    width: min(360px, 80vw);
+    aspect-ratio: 1;
+  }
+  .blob {
+    position: absolute;
+    inset: -6%;
+    background: linear-gradient(140deg, var(--leaf), var(--ocean));
+    border-radius: 58% 42% 55% 45% / 48% 58% 42% 52%;
+    opacity: 0.9;
+    animation: morph 14s ease-in-out infinite alternate;
+  }
+  @keyframes morph {
+    to {
+      border-radius: 42% 58% 45% 55% / 58% 42% 58% 42%;
+    }
+  }
+  .portrait {
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 6px solid var(--bg);
+    background: linear-gradient(160deg, var(--forest), var(--ocean-deep));
+    display: grid;
+    place-items: center;
+  }
+  .portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .monogram {
+    font-family: var(--font-serif);
+    font-size: clamp(4rem, 10vw, 6.5rem);
+    color: #fff;
+    letter-spacing: 0.02em;
+  }
+  .chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+  .chip :global(svg) {
+    color: var(--forest);
+  }
+  .chip-1 {
+    top: 4%;
+    left: -12%;
+  }
+  .chip-2 {
+    bottom: 14%;
+    left: -18%;
+  }
+  .chip-3 {
+    bottom: 2%;
+    right: -6%;
+  }
+  .hero-wave {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 70px;
+  }
+  .hero-wave path {
+    fill: var(--forest-deep);
+  }
+
+  /* STATS */
+  .stats {
+    background: var(--forest-deep);
+    color: #e3efe8;
+    padding-block: 8px 48px;
+  }
+  .stat-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+  .stat-grid li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-left: 1rem;
+    border-left: 2px solid rgb(255 255 255 / 18%);
+  }
+  .stat-grid strong {
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .stat-grid span {
+    font-size: 0.92rem;
+    color: #b9d3c6;
+  }
+
+  /* ABOUT */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem 4rem;
+  }
+  .about-body p {
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+  }
+  .about-body p:first-child {
+    font-size: 1.3rem;
+    font-family: var(--font-serif);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* PROGRAMS */
+  .group-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 2.5rem 0 1.25rem;
+    font-size: 1.15rem;
+    color: var(--forest);
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* EXPERIENCE */
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    border-left: 2px solid var(--line);
+  }
+  .timeline > li {
+    position: relative;
+    padding: 0 0 2.5rem 2rem;
+  }
+  .timeline > li::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--leaf);
+  }
+  .tl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+  .tl-head h3 {
+    margin: 0;
+  }
+  .period {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ocean);
+    letter-spacing: 0.02em;
+  }
+  .org {
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin: 0.2rem 0 0.75rem;
+  }
+  .points {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--ink-soft);
+    max-width: 78ch;
+  }
+  .points li {
+    margin-bottom: 0.45rem;
+  }
+  .points li::marker {
+    color: var(--leaf);
+  }
+  .sub {
+    margin: 1rem 0 1.25rem;
+    font-size: 1.3rem;
+  }
+  .earlier {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+  .earlier article,
+  .post {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.3rem;
+  }
+  .earlier h4 {
+    font-size: 1.08rem;
+    margin: 0.3rem 0 0;
+  }
+  .small {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  /* EDUCATION */
+  .edu-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 3rem 4rem;
+  }
+  .edu {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 1.75rem;
+  }
+  .edu h3 {
+    margin: 0.3rem 0 0;
+  }
+  .certs-title {
+    font-size: 1.5rem;
+    margin-top: 2.6rem;
+  }
+  .certs {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .certs li {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem;
+  }
+  .certs li :global(svg) {
+    color: var(--earth);
+    flex: none;
+    margin-top: 2px;
+  }
+  .certs strong {
+    display: block;
+    font-weight: 600;
+    font-size: 0.98rem;
+  }
+  .certs span {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  /* SKILLS */
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2rem;
+    margin-top: 1.5rem;
+  }
+  .skill-group h3 {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--forest);
+  }
+  .skill-group ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* BLOG */
+  .row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .row-head a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 600;
+  }
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+  .post {
+    text-decoration: none;
+    color: inherit;
+  }
+  .post:hover {
+    border-color: var(--accent);
+  }
+  .post h3 {
+    margin: 0.4rem 0;
+  }
+
+  /* CONTACT */
+  .contact {
+    background:
+      radial-gradient(700px 300px at 50% 0%, color-mix(in srgb, var(--sky) 70%, transparent), transparent 70%),
+      var(--bg);
+    text-align: center;
+  }
+  .contact-inner .lead {
+    margin-inline: auto;
+  }
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .contact-links .btn {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid,
+    .about,
+    .edu-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-art {
+      width: min(280px, 70vw);
+      margin-top: 1rem;
+    }
+    .chip-1 {
+      left: -14%;
+    }
+    .chip-2 {
+      left: -20%;
+    }
+    .stat-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .certs-title {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 420px) {
+    .chip {
+      font-size: 0.78rem;
+    }
+    .chip-1 {
+      left: -6%;
+    }
+    .chip-2 {
+      left: -8%;
+    }
+    .chip-3 {
+      right: -2%;
+    }
+  }
+</style>
