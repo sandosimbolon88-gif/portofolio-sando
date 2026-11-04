@@ -69,19 +69,24 @@ export const programs: Program[] = [
     context: { id: 'Bakti Lingkungan BCA · Keanekaragaman hayati darat', en: 'Bakti Lingkungan BCA · Terrestrial biodiversity' },
     period: { id: '2023 – sekarang', en: '2023 – present' },
     summary: {
-      id: 'Dukungan untuk upaya pelestarian orangutan bersama mitra LSM, instansi pemerintah, dan masyarakat lokal.',
-      en: 'Supporting orangutan protection with NGO partners, government agencies, and local communities.',
+      id: 'Pelestarian orangutan bersama BOSF, termasuk edukasi pelajar lewat Student Goes to Nature 2025 di Samboja Lestari, Kalimantan Timur.',
+      en: 'Orangutan conservation with BOSF, including student education through Student Goes to Nature 2025 at Samboja Lestari, East Kalimantan.',
     },
     body: [
       {
         id: 'Konservasi orangutan merupakan bagian dari portofolio keanekaragaman hayati darat Bakti Lingkungan BCA. Peran saya adalah memantau lingkup kerja mitra LSM dan mengoordinasikan pelaksanaan program dengan instansi pemerintah, peneliti, dan masyarakat lokal.',
         en: "Orangutan conservation is part of Bakti Lingkungan BCA's terrestrial biodiversity portfolio. My role is to monitor NGO partners' scopes of work and coordinate delivery with government agencies, researchers, and local communities.",
       },
+      {
+        id: 'Bakti BCA bermitra dengan Borneo Orangutan Survival Foundation (BOSF) sejak 2012. Salah satu kegiatannya adalah Student Goes to Nature (SGTN) 2025, yang mengajak 200 pelajar SMP dan SMA dari Samboja belajar langsung tentang orangutan dan habitatnya di Samboja Lestari, Kalimantan Timur.',
+        en: 'Bakti BCA has partnered with the Borneo Orangutan Survival Foundation (BOSF) since 2012. One of its activities is Student Goes to Nature (SGTN) 2025, which brought 200 junior and senior high school students from Samboja to learn about orangutans and their habitat at Samboja Lestari, East Kalimantan.',
+      },
     ],
     highlights: [
       { id: 'Pemantauan lingkup kerja mitra LSM', en: 'Monitoring NGO partner scopes of work' },
       { id: 'Koordinasi dengan pemerintah, peneliti, dan masyarakat', en: 'Coordination with government, researchers, and communities' },
-      { id: 'Kegiatan SGTN 2025', en: 'SGTN 2025 activity' },
+      { id: 'Mitra: Borneo Orangutan Survival Foundation (BOSF)', en: 'Partner: Borneo Orangutan Survival Foundation (BOSF)' },
+      { id: 'Student Goes to Nature 2025: 200 pelajar di Samboja Lestari', en: 'Student Goes to Nature 2025: 200 students at Samboja Lestari' },
     ],
   },
   {
@@ -93,18 +98,23 @@ export const programs: Program[] = [
     context: { id: 'Bakti Lingkungan BCA · Java-wide Leopard Survey', en: 'Bakti Lingkungan BCA · Java-wide Leopard Survey' },
     period: { id: '2024', en: '2024' },
     summary: {
-      id: 'Dukungan untuk survei macan tutul jawa di seluruh Pulau Jawa, termasuk dokumentasi kamera jebak macan tutul dan macan kumbang.',
-      en: 'Supporting a Java-wide survey of the Javan leopard, including camera-trap records of spotted and black (melanistic) leopards.',
+      id: 'Dukungan untuk survei populasi macan tutul jawa bersama Kementerian Kehutanan dan Yayasan SINTAS Indonesia, dimulai di Taman Nasional Bromo Tengger Semeru.',
+      en: 'Supporting a Javan leopard population survey with the Ministry of Forestry and SINTAS Indonesia Foundation, starting in Bromo Tengger Semeru National Park.',
     },
     body: [
       {
         id: 'Macan tutul jawa adalah predator puncak terakhir yang tersisa di Pulau Jawa. Melalui program keanekaragaman hayati darat, Bakti Lingkungan BCA mendukung Java-wide Leopard Survey untuk memetakan keberadaan satwa ini.',
         en: 'The Javan leopard is the last remaining apex predator on Java. Through its terrestrial biodiversity program, Bakti Lingkungan BCA supports the Java-wide Leopard Survey to map where the species still lives.',
       },
+      {
+        id: 'Sejak 2024, Bakti BCA menjalankan survei ini bersama Kementerian Kehutanan, Balai Besar Taman Nasional Bromo Tengger Semeru, dan Yayasan SINTAS Indonesia. Pendataan dilakukan dengan kamera jebak untuk mendukung perencanaan konservasi jangka panjang. Hingga Juli 2025, tahap pertama di TN Bromo Tengger Semeru mengidentifikasi sedikitnya 8 individu macan tutul jawa.',
+        en: 'Since 2024, Bakti BCA has run the survey with the Ministry of Forestry, Bromo Tengger Semeru National Park Authority, and SINTAS Indonesia Foundation. Camera traps collect data to support long-term conservation planning. By July 2025, the first phase in Bromo Tengger Semeru National Park had identified at least 8 individual Javan leopards.',
+      },
     ],
     highlights: [
       { id: 'Dokumentasi kamera jebak macan tutul dan macan kumbang', en: 'Camera-trap records of spotted and black leopards' },
-      { id: 'Kolaborasi dengan mitra peneliti dan LSM', en: 'Collaboration with research and NGO partners' },
+      { id: 'Mitra: Kementerian Kehutanan, BBTN Bromo Tengger Semeru, Yayasan SINTAS Indonesia', en: 'Partners: Ministry of Forestry, Bromo Tengger Semeru National Park Authority, SINTAS Indonesia Foundation' },
+      { id: 'Minimal 8 individu teridentifikasi di TN Bromo Tengger Semeru (hingga Juli 2025)', en: 'At least 8 individuals identified in Bromo Tengger Semeru National Park (through July 2025)' },
     ],
   },
   {
@@ -114,20 +124,26 @@ export const programs: Program[] = [
     tone: 'leaf',
     title: { id: 'Penanaman Pohon di Ngantang', en: 'Tree Planting in Ngantang' },
     context: { id: 'Bakti Lingkungan BCA · Ngantang, Malang', en: 'Bakti Lingkungan BCA · Ngantang, Malang' },
-    period: { id: '2026', en: '2026' },
+    period: { id: 'November 2025', en: 'November 2025' },
     summary: {
-      id: 'Kegiatan penanaman pohon bersama masyarakat di Ngantang, Kabupaten Malang, Jawa Timur.',
-      en: 'Community tree planting in Ngantang, Malang Regency, East Java.',
+      id: 'Penanaman 21.000 pohon dan restorasi mata air di Desa Sekar Sidodadi, Ngantang, Kabupaten Malang, bersama masyarakat dan Jejakin.',
+      en: 'Planting 21,000 trees and restoring springs in Sekar Sidodadi Village, Ngantang, Malang Regency, with local communities and Jejakin.',
     },
     body: [
       {
-        id: 'Penanaman pohon di Ngantang, Kabupaten Malang, adalah salah satu kegiatan Bakti Lingkungan BCA untuk memulihkan tutupan lahan bersama masyarakat setempat.',
-        en: 'Tree planting in Ngantang, Malang Regency, is one of the Bakti Lingkungan BCA activities to restore land cover together with local communities.',
+        id: 'Pada 8–10 November 2025, Bakti Lingkungan BCA menanam 21.000 pohon di Desa Sekar Sidodadi, Kecamatan Ngantang, Kabupaten Malang, Jawa Timur. Kegiatan ini sekaligus merestorasi mata air untuk memperkuat ketahanan lingkungan dan ekonomi warga.',
+        en: 'On 8–10 November 2025, Bakti Lingkungan BCA planted 21,000 trees in Sekar Sidodadi Village, Ngantang District, Malang Regency, East Java. The activity also restored local springs to strengthen the environmental and economic resilience of the community.',
+      },
+      {
+        id: 'Program ini tidak berhenti di penanaman. Ada pendampingan masyarakat, pemantauan pemulihan, dan pengelolaan sumber daya alam bersama warga. Program ini merupakan kelanjutan kolaborasi BCA dengan Jejakin sejak 2023, dan pertumbuhan pohon dipantau secara digital.',
+        en: 'The program goes beyond planting. It includes community mentoring, recovery monitoring, and shared natural-resource management with residents. It continues a collaboration between BCA and Jejakin that began in 2023, and tree growth is monitored digitally.',
       },
     ],
     highlights: [
-      { id: 'Lokasi: Ngantang, Kabupaten Malang, Jawa Timur', en: 'Location: Ngantang, Malang Regency, East Java' },
-      { id: 'Melibatkan masyarakat lokal', en: 'Involving local communities' },
+      { id: '21.000 pohon ditanam (8–10 November 2025)', en: '21,000 trees planted (8–10 November 2025)' },
+      { id: 'Restorasi mata air berbasis masyarakat', en: 'Community-based spring restoration' },
+      { id: 'Lokasi: Desa Sekar Sidodadi, Ngantang, Kabupaten Malang', en: 'Location: Sekar Sidodadi Village, Ngantang, Malang Regency' },
+      { id: 'Mitra: Jejakin, dengan pemantauan pohon secara digital', en: 'Partner: Jejakin, with digital tree monitoring' },
     ],
   },
   {
@@ -147,10 +163,16 @@ export const programs: Program[] = [
         id: 'Reverse Vending Machine (RVM) adalah mesin yang menerima botol plastik bekas untuk didaur ulang. Saya menganalisis data kinerja dan tren mesin-mesin ini untuk menemukan peluang perbaikan, baik dari sisi jumlah botol yang terkumpul maupun proses daur ulangnya.',
         en: 'Reverse Vending Machines (RVMs) collect used plastic bottles for recycling. I analyze performance and trend data from these machines to find improvements, both in how many bottles are collected and in the recycling process.',
       },
+      {
+        id: 'Mesin RVM ini hasil kolaborasi Bakti BCA dengan Plasticpay dan juga hadir di acara BCA Expo. Programnya terhubung dengan konservasi penyu lewat kampanye "10 Bottles for 1 Egg": setiap 10 botol plastik yang terkumpul mendukung pelepasan satu tukik.',
+        en: 'The RVMs are a collaboration between Bakti BCA and Plasticpay, and are also set up at BCA Expo. The program links to turtle conservation through the "10 Bottles for 1 Egg" campaign: every 10 plastic bottles collected support the release of one hatchling.',
+      },
     ],
     highlights: [
       { id: 'Analisis data kinerja dan tren RVM', en: 'RVM performance and trend analysis' },
       { id: 'Rekomendasi perbaikan pengumpulan botol plastik', en: 'Recommendations to improve plastic-bottle collection' },
+      { id: 'Mitra: Plasticpay', en: 'Partner: Plasticpay' },
+      { id: 'Kampanye "10 Bottles for 1 Egg": 10 botol = 1 tukik', en: '"10 Bottles for 1 Egg" campaign: 10 bottles = 1 hatchling' },
     ],
   },
   {
