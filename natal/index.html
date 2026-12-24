@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Hias pohon Natal</title>
+<meta name="claude:search" content="Game kecil menghias pohon Natal 3D. Orang memilih warna pohon, menempelkan 20 jenis hiasan dengan mengetuk pohon, mengatur lampu, untaian dan puncak, lalu mengirim pohonnya ke WhatsApp sebagai gambar emoji dan link. Latarnya senja bersalju. Christmas tree decorator, 3D toy, greeting card.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Grandstander:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--snow:#fff6f5;--ink:#3b1730;--soft:#7b5a70;--rose:#f8dfe0;--red:#c81f3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#6d5f9c;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+button,input,a.btn{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative;overflow:hidden;background:linear-gradient(#3d4a86,#a879a8 55%,#ffc0a6 80%,#d9d3ee 81%)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+h1{position:absolute;left:18px;top:14px;margin:0;font:700 30px/1.05 Grandstander,Figtree,sans-serif;color:#fff;pointer-events:none;max-width:3.6em}
+#tools{position:absolute;right:12px;top:12px;display:grid;gap:8px}
+#tools button{background:#fff6f5e6;border-radius:22px;min-height:44px;padding:0 16px;font-weight:600;font-size:14px}
+#tools button[aria-pressed=true]{background:var(--red);color:#fff}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#3b1730e6;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;text-align:center;transition:opacity .3s;pointer-events:none}
+.photo #tools,.photo #panel,.photo #toast{display:none}
+@media(min-width:820px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 380px}h1{font-size:46px;left:28px;top:24px}}
+</style>
+<div id="app">
+<main id="stage">
+  <canvas id="cv" tabindex="0" role="img" aria-label="Pohon Natal 3D. Ketuk pohon untuk memasang hiasan, geser untuk memutar, panah kiri dan kanan juga memutar."></canvas>
+  <h1>Hias pohon Natal</h1>
+  <div id="tools">
+    <button id="undo">Urungkan</button>
+    <button id="erase" aria-pressed="false">Hapus</button>
+    <button id="photo">Mode foto</button>
+  </div>
+  <div id="toast" aria-live="polite">Menyiapkan pohon…</div>
+</main>
+<style>
+#panel{background:var(--snow);display:flex;flex-direction:column;height:min(43vh,350px)}
+#tabs{display:flex;background:var(--rose);flex:none}
+#tabs button{flex:1;min-height:48px;font-weight:600;font-size:15px}
+#tabs button[aria-selected=true]{background:var(--snow);color:var(--red)}
+.pane{padding:12px 16px max(16px,env(safe-area-inset-bottom));overflow-y:auto;flex:1}
+.pane h2{font-size:14px;font-weight:600;color:var(--soft);margin:14px 0 6px}.pane h2:first-child{margin-top:0}
+.sw{display:flex;flex-wrap:wrap;margin-inline:-4px}
+.sw button,.sw label{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;position:relative}
+.sw i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px #3b173033}
+.sw [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--red)}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.sw label:focus-within{outline:3px solid #2f7fd6}
+#orn{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
+#orn button{border-radius:14px;padding:4px 2px 6px;font-size:13px;line-height:1.15;background:var(--rose)}
+#orn canvas{width:52px;height:52px;display:block;margin:auto}
+#orn [aria-pressed=true]{background:var(--red);color:#fff}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch button,.btn{min-height:44px;padding:0 16px;border-radius:22px;background:var(--rose);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ch [aria-pressed=true]{background:var(--red);color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row label{font-size:14px;color:var(--soft);font-weight:600}
+.row input{width:100%;height:44px;border:1px solid #cfa9b4;border-radius:12px;background:#fff;padding:0 12px;color:var(--ink);font-weight:400;font-size:16px}
+#wa{background:#137a47;color:#fff;width:100%;margin:12px 0 8px}
+#prev{margin:12px 0 0;font:15px/1.25 Figtree,"Apple Color Emoji","Noto Color Emoji",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;background:#e3f5d9;border-radius:4px 16px 16px;padding:12px;width:fit-content;max-width:100%}
+@media(min-width:820px){#panel{height:auto}}
+</style>
+<section id="panel" aria-label="Pilihan hiasan">
+  <div id="tabs" role="tablist">
+    <button role="tab" data-t="hias" aria-selected="true">Hiasan</button>
+    <button role="tab" data-t="pohon" aria-selected="false">Pohon</button>
+    <button role="tab" data-t="lampu" aria-selected="false">Lampu</button>
+    <button role="tab" data-t="kirim" aria-selected="false">Kirim</button>
+  </div>
+  <div class="pane" id="p-hias">
+    <div class="sw" id="s-col"></div>
+    <div id="orn"></div>
+    <div class="ch" style="margin-top:12px"><button id="add">Pasang satu</button><button id="many">Tambah 10 acak</button><button id="clear">Kosongkan</button></div>
+  </div>
+  <div class="pane" id="p-pohon" hidden>
+    <h2>Warna pohon</h2><div class="sw" id="s-tree"></div>
+    <h2>Salju di dahan</h2><div class="ch" id="c-snow"></div>
+    <h2>Puncak pohon</h2><div class="ch" id="c-top"></div>
+    <h2>Warna puncak</h2><div class="sw" id="s-topc"></div>
+    <h2>Tema siap pakai</h2><div class="ch" id="c-theme"></div>
+  </div>
+  <div class="pane" id="p-lampu" hidden>
+    <h2>Lampu</h2><div class="ch" id="c-light"></div>
+    <h2>Untaian</h2><div class="ch" id="c-gar"></div>
+    <h2>Warna untaian</h2><div class="sw" id="s-garc"></div>
+  </div>
+  <div class="pane" id="p-kirim" hidden>
+    <div class="row"><label for="to">Untuk<input id="to" maxlength="40" autocomplete="off" placeholder="Nama"></label><label for="msg">Ucapan<input id="msg" maxlength="160" autocomplete="off" value="Selamat Natal!"></label></div>
+    <a class="btn" id="wa" target="_blank" rel="noopener" href="https://wa.me/">Kirim ke WhatsApp</a>
+    <div class="ch"><button id="copy">Salin pesan</button><button id="save" hidden>Simpan foto</button></div>
+    <div id="prev"></div>
+  </div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const SITE=/^http/.test(location.protocol)?location.href.split('#')[0]:'';
+const $=i=>document.getElementById(i), T=window.THREE, B32='0123456789abcdefghijklmnopqrstuv';
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const COL=[['Merah','#d3203a'],['Emas','#efb02e'],['Perak','#e6ebf5'],['Hijau','#25965a'],['Biru','#2b7de0'],['Pink','#f57fae'],['Ungu','#8b52cc'],['Oranye','#f3762a']];
+const TREE=[['Hijau pinus','#1f7a48'],['Hijau muda','#6fae3d'],['Putih','#f1f4fa'],['Pink','#f291b5'],['Biru es','#6fb4e0'],['Ungu','#7a55b8'],['Emas','#d9a02f'],['Merah','#b3233b'],['Hitam','#2c2b38']];
+const SNOW=['Tanpa','Tipis','Tebal'];
+const LIGHT=['Mati','Hangat','Warna-warni','Putih dingin','Merah hijau'];
+const LC=[[],['#ffd27a','#ffbf52'],['#ff4d5e','#ffd23f','#4be38a','#54a8ff','#ff7ad1'],['#dff0ff','#b9dcff'],['#ff4455','#3fe07f']];
+const GAR=['Tanpa','Mutiara','Rumbai','Pita'];
+const TOP=['Tanpa','Bintang','Malaikat','Kristal','Pita','Hati','Topi Santa'];
+const MAX=70, H=4.3, Y0=.62, R=1.55;
+const rad=v=>R*Math.pow(1-v,.92)+.05;
+
+let S={tree:'1f7a48',snow:1,light:1,gar:1,garc:1,top:1,topc:1,o:[]}, sel=0, col=0, erasing=false, hist=[];
+const encode=()=>'p1'+S.tree+[S.snow,S.light,S.gar,S.garc,S.top,S.topc].map(n=>B32[n]).join('')+S.o.map(([t,c,a,h])=>{const n=t<<15|c<<12|a<<6|h;return B32[n>>15&31]+B32[n>>10&31]+B32[n>>5&31]+B32[n&31]}).join('');
+const decode=s=>{
+  if(!/^p1[0-9a-f]{6}[0-9a-v]{6}([0-9a-v]{4})*$/.test(s||''))return null;
+  const d=[...s.slice(8,14)].map(c=>B32.indexOf(c)),lim=[3,5,4,8,7,8];
+  if(d.some((n,i)=>n>=lim[i]))return null;
+  const o=[];
+  for(let i=14;i<s.length&&o.length<MAX;i+=4){const n=[...s.slice(i,i+4)].reduce((a,c)=>a*32+B32.indexOf(c),0);if((n>>15)<20)o.push([n>>15,n>>12&7,n>>6&63,n&63])}
+  return{tree:s.slice(2,8),snow:d[0],light:d[1],gar:d[2],garc:d[3],top:d[4],topc:d[5],o};
+};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const fill=(n,types,cols)=>{const s0=S.o.length,k=rnd()*64;for(let i=0;i<n&&S.o.length<MAX;i++){const v=.05+.83*(1-Math.sqrt(1-(i+.5)/n*.97));S.o.push([types[Math.floor(rnd()*types.length)],cols[Math.floor(rnd()*cols.length)],Math.floor(k+i*24.44)%64,Math.min(60,Math.round(v*63))])}return S.o.length-s0};
+const THEMES=[
+ ['Klasik',{tree:'1f7a48',snow:1,light:1,gar:1,garc:1,top:1,topc:1},[0,1,4,5,8,10,13,15],[0,0,1,2]],
+ ['Permen',{tree:'f291b5',snow:1,light:3,gar:3,garc:2,top:5,topc:0},[0,2,8,9,7,17],[0,2,5,5]],
+ ['Es',{tree:'6fb4e0',snow:2,light:3,gar:2,garc:2,top:3,topc:2},[0,3,6,12,19,1],[2,2,4,6]],
+ ['Mewah',{tree:'2c2b38',snow:0,light:1,gar:1,garc:1,top:1,topc:1},[0,1,2,3,4,5,15],[1,1,2]],
+ ['Ramai',{tree:'6fae3d',snow:0,light:2,gar:2,garc:0,top:6,topc:0},[...Array(20).keys()],[0,1,2,3,4,5,6,7]]
+];
+const theme=(i,n=34)=>{const t=THEMES[i];S={...t[1],o:[]};fill(n,t[2],t[3])};
+let tt;const toast=(s,ms=2600)=>{const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,ms)};
+
+let start=()=>toast('Browser ini tidak bisa menampilkan 3D. Coba buka di Chrome atau Safari terbaru.',1e6);
+let rebuild=()=>{},view={};
+const NAMES=['Bola','Belang','Totol','Tetes','Lonceng','Bintang','Kristal','Hati','Tongkat','Permen','Kado','Kue jahe','Orang salju','Topi Santa','Kaus kaki','Pita','Lilin','Jamur','Rusa','Pinguin'];
+const EMO=['🔴','🪩','🎈','💧','🔔','⭐','❄️','❤️','🦯','🍬','🎁','🍪','⛄','🎅','🧦','🎀','🕯️','🍄','🦌','🐧'];
+EMO[8]='🍭';
+const BALL=['🔴','🟡','⚪','🟢','🔵','🌸','🟣','🟠'];
+
+let renderer=null;
+if(T)try{renderer=new T.WebGLRenderer({canvas:$('cv'),antialias:true,powerPreference:'low-power'})}catch(e){}
+if(renderer){
+  const L=h=>new T.Color(h).convertSRGBToLinear(), V=(x,y,z)=>new T.Vector3(x,y,z);
+  renderer.outputEncoding=T.sRGBEncoding;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+  const scene=new T.Scene();scene.fog=new T.Fog(L('#e9b3b4'),13,46);
+  const cam=new T.PerspectiveCamera(36,1,.1,90);
+
+  const merge=ps=>{
+    const pos=[],nor=[],co=[];
+    for(const [g,c,p=[0,0,0],r=[0,0,0],s=[1,1,1]] of ps){
+      const q=g.index?g.toNonIndexed():g.clone(),k=L(c);
+      q.applyMatrix4(new T.Matrix4().compose(V(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),V(...s)));
+      const a=q.attributes.position.array,n=q.attributes.normal.array;
+      for(let i=0;i<a.length;i++){pos.push(a[i]);nor.push(n[i])}
+      for(let i=0;i<a.length/3;i++)co.push(k.r,k.g,k.b);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(co,3));
+    return g;
+  };
+  const sph=(r,a=16,b=12)=>new T.SphereGeometry(r,a,b),cyl=(a,b,h,n=12)=>new T.CylinderGeometry(a,b,h,n),box=(x,y,z)=>new T.BoxGeometry(x,y,z),tor=(r,t,a=Math.PI*2)=>new T.TorusGeometry(r,t,6,20,a),con=(r,h,n=12)=>new T.ConeGeometry(r,h,n);
+  const lathe=p=>new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),18);
+  const ext=(s,d=.05)=>{const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.018,bevelThickness:.022,bevelSegments:2,curveSegments:8});g.translate(0,0,-d/2);return g};
+  const starS=(R1,R2,n)=>{const s=new T.Shape();for(let i=0;i<n*2;i++){const a=i*Math.PI/n,r=i%2?R2:R1;s[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}s.closePath();return s};
+  const heartS=()=>{const s=new T.Shape();s.moveTo(0,-.17);s.bezierCurveTo(-.06,-.1,-.19,-.02,-.17,.08);s.bezierCurveTo(-.15,.17,-.03,.17,0,.07);s.bezierCurveTo(.03,.17,.15,.17,.17,.08);s.bezierCurveTo(.19,-.02,.06,-.1,0,-.17);return s};
+  const W='#fffafa',G='#efb02e',K='#2a2230',BR='#a8652f';
+  const cap=[[cyl(.035,.035,.05),G,[0,.175,0]],[tor(.022,.007),G,[0,.21,0]]];
+  const bow=(c,y=0,z=0,k=1)=>[[con(.075,.15,10),c,[-.08*k,y,z],[0,0,-Math.PI/2],[k,k,.55*k]],[con(.075,.15,10),c,[.08*k,y,z],[0,0,Math.PI/2],[k,k,.55*k]],[sph(.035,10,8),c,[0,y,z+.01],[0,0,0],[k,k,k]]];
+  const dots=(r,s,c,n=14)=>[...Array(n)].map((_,i)=>{const y=1-2*(i+.5)/n,q=Math.sqrt(1-y*y),a=i*2.4;return[sph(s,8,6),c,[Math.cos(a)*q*r,y*r,Math.sin(a)*q*r]]});
+  const hat=(c,y=0,k=1)=>[[con(.13,.27,16),c,[0,y+.12*k,0],[0,0,-.12],[k,k,k]],[tor(.125,.036),W,[0,y,0],[Math.PI/2,0,0],[k,k,k]],[sph(.045,10,8),W,[.035*k,y+.27*k,0],[0,0,0],[k,k,k]]];
+  const eyes=(y,z,x=.04)=>[[sph(.014,8,6),K,[-x,y,z]],[sph(.014,8,6),K,[x,y,z]]];
+  const MAKE=[
+   c=>[[sph(.16,22,16),c],...cap],
+   c=>[[sph(.16,22,16),c],[tor(.158,.014),W,[0,0,0],[Math.PI/2,0,0]],[tor(.137,.012),W,[0,.082,0],[Math.PI/2,0,0]],[tor(.137,.012),W,[0,-.082,0],[Math.PI/2,0,0]],...cap],
+   c=>[[sph(.155,22,16),c],...dots(.148,.026,W,18),...cap],
+   c=>[[lathe([[0,-.27],[.03,-.2],[.09,-.09],[.125,0],[.12,.07],[.07,.14],[0,.16]]),c],[tor(.124,.01),G,[0,.01,0],[Math.PI/2,0,0]],...cap],
+   c=>[[lathe([[0,.17],[.06,.155],[.09,.09],[.1,-.02],[.13,-.1],[.17,-.14],[.155,-.15],[0,-.12]]),G],[sph(.04,10,8),G,[0,-.16,0]],...bow(c,.17,.05,.9)],
+   c=>[[ext(starS(.2,.095,5)),c]],
+   c=>[0,1,2].flatMap(i=>{const a=i*Math.PI/3;return[[box(.03,.4,.03),c,[0,0,0],[0,0,a]],...[1,-1].flatMap(s=>[1,-1].map(t=>[box(.022,.1,.024),c,[-Math.sin(a)*.135*s+Math.cos(a)*.032*t,Math.cos(a)*.135*s+Math.sin(a)*.032*t,0],[0,0,a-.8*s*t]]))]}).concat([[sph(.04,10,8),W]]),
+   c=>[[ext(heartS(),.07),c],[tor(.022,.007),G,[0,.14,0]]],
+   c=>{const pts=[[-.07,-.24],[-.07,-.05],[-.07,.09],[-.05,.17],[.02,.205],[.09,.17],[.11,.09]].map(p=>V(p[0],p[1],0)),cv=new T.CatmullRomCurve3(pts),n=11;return[...Array(n)].map((_,i)=>[new T.TubeGeometry(new T.CatmullRomCurve3([0,.5,1].map(t=>cv.getPointAt((i+t)/n))),3,.034,9),i%2?W:c]).concat([[sph(.034,9,7),c,[-.07,-.24,0]],[sph(.034,9,7),c,[.11,.09,0]]])},
+   c=>[[sph(.11,18,12),c],[tor(.108,.014),W,[0,0,0],[0,.5,0]],[tor(.108,.014),W,[0,0,0],[0,-.7,0]],[con(.085,.12,8),c,[-.16,0,0],[0,0,-Math.PI/2]],[con(.085,.12,8),c,[.16,0,0],[0,0,Math.PI/2]]],
+   c=>[[box(.26,.24,.26),c],[box(.268,.248,.05),W],[box(.05,.248,.268),W],...bow(W,.15,0,.95)],
+   c=>[[sph(.09),BR,[0,.12,0],[0,0,0],[1,1,.5]],[sph(.1),BR,[0,-.03,0],[0,0,0],[.9,1.1,.45]],...[[-.11,.0,1.1],[.11,.0,-1.1],[-.065,-.16,.35],[.065,-.16,-.35]].map(([x,y,a])=>[sph(.05,12,8),BR,[x,y,0],[0,0,a],[.85,1.6,.8]]),...eyes(.14,.045,.03),[sph(.017,8,6),c,[0,.01,.05]],[sph(.017,8,6),c,[0,-.05,.05]],[box(.1,.022,.03),c,[0,.055,.035]]],
+   c=>[[sph(.13),W,[0,-.09,0]],[sph(.09),W,[0,.08,0]],...eyes(.1,.083,.03),[con(.016,.07,8),'#f3762a',[0,.078,.115],[Math.PI/2,0,0]],[tor(.075,.024),c,[0,.015,0],[Math.PI/2,0,0]],[box(.04,.1,.025),c,[.05,-.03,.1],[0,0,.2]],[cyl(.09,.09,.015),K,[0,.15,0]],[cyl(.055,.06,.09),K,[0,.2,0]]],
+   c=>hat(c,-.1),
+   c=>[[cyl(.07,.07,.2),c,[-.03,.03,0]],[sph(.075,12,10),c,[-.02,-.09,0]],[sph(.07,12,10),c,[.06,-.115,0],[0,0,0],[1.25,.85,1]],[cyl(.088,.088,.07,14),W,[-.03,.14,0]]],
+   c=>[...bow(c,.05,0,1.5),[box(.05,.2,.02),c,[-.055,-.07,0],[0,0,-.35]],[box(.05,.2,.02),c,[.055,-.07,0],[0,0,.35]]],
+   c=>[[cyl(.045,.045,.24),c,[0,.0,0]],[cyl(.1,.07,.03,16),G,[0,-.13,0]],[lathe([[0,-.05],[.028,-.02],[.024,.02],[0,.08]]),'#ffd35c',[0,.18,0]]],
+   c=>[[cyl(.045,.06,.17),'#fff0dc',[0,-.09,0]],[new T.SphereGeometry(.16,18,9,0,6.3,0,Math.PI/2),c,[0,-.03,0],[0,0,0],[1,.95,1]],[cyl(.158,.1,.03,18),'#fff0dc',[0,-.04,0]],...[[0,.11,0],[1.2,.05,.1],[2.6,.07,.1],[3.9,.05,.1],[5.2,.07,.1]].map(([a,y,q])=>{const r=Math.sqrt(Math.max(0,.0256-y*y));return[sph(.024,8,6),W,[Math.sin(a)*r,y-.035,Math.cos(a)*r]]})],
+   c=>[[sph(.12),BR,[0,.0,0],[0,0,0],[.9,1.1,.9]],[sph(.075),'#d9a671',[0,-.07,.07]],[sph(.033,10,8),c,[0,-.04,.145]],...eyes(.035,.1,.045),...[-1,1].flatMap(s=>[[cyl(.011,.016,.17,6),'#6b3f1d',[s*.09,.17,0],[0,0,-s*.4]],[cyl(.009,.012,.09,6),'#6b3f1d',[s*.15,.2,0],[0,0,-s*1.1]],[sph(.045,10,8),BR,[s*.13,.06,0],[0,0,s*.5],[1.2,.55,.5]]])],
+   c=>[[sph(.14),K,[0,-.03,0],[0,0,0],[.9,1.25,.85]],[sph(.115),W,[0,-.06,.045],[0,0,0],[.85,1.1,.8]],...eyes(.07,.112,.04),[con(.025,.06,8),'#f3762a',[0,.035,.14],[Math.PI/2,0,0]],[tor(.098,.024),c,[0,-.0,.01],[Math.PI/2,0,0]],[sph(.045,8,6),'#f3762a',[-.055,-.2,.05],[0,0,0],[1,.4,1.3]],[sph(.045,8,6),'#f3762a',[.055,-.2,.05],[0,0,0],[1,.4,1.3]],[sph(.05,8,6),K,[-.13,-.03,0],[0,0,-.4],[.4,1.7,.9]],[sph(.05,8,6),K,[.13,-.03,0],[0,0,.4],[.4,1.7,.9]]]
+  ];
+  const angel=c=>[[con(.15,.34,18),W,[0,-.05,0]],[sph(.065),'#f0c39c',[0,.17,0]],[new T.SphereGeometry(.073,14,8,0,6.3,0,1.7),'#8a5327',[0,.18,-.008]],[tor(.065,.011),c,[0,.285,0],[1.35,0,0]],...[-1,1].map(s=>[sph(.12,14,10),c,[s*.13,.06,-.05],[0,0,-s*.75],[.55,1.15,.16]]),[tor(.145,.014),c,[0,-.21,0],[Math.PI/2,0,0]],[sph(.028,8,6),'#f0c39c',[0,.05,.075]]];
+  const TOPM=[null,MAKE[5],angel,MAKE[6],MAKE[15],MAKE[7],MAKE[13]];
+
+  {const es=new T.Scene(),d=new T.Mesh(new T.SphereGeometry(10,16,12),new T.MeshBasicMaterial({side:T.BackSide,color:L('#a58fb8')}));es.add(d);
+   for(const [c,x,y,z,s,k] of [['#fff3e0',4,6,5,3,5],['#ffb08a',-7,1,3,3,2],['#8fb0ff',5,2,-6,4,1.6],['#ffffff',-3,7,4,1.4,6]]){const m=new T.Mesh(box(s,s,s),new T.MeshBasicMaterial({color:L(c).multiplyScalar(k)}));m.position.set(x,y,z);es.add(m)}
+   const p=new T.PMREMGenerator(renderer);var env=p.fromScene(es,.03).texture;p.dispose()}
+  const matO=new T.MeshStandardMaterial({vertexColors:true,roughness:.27,metalness:.3,envMap:env,envMapIntensity:.85});
+  const matD=new T.MeshLambertMaterial({vertexColors:true});
+
+  scene.add(new T.HemisphereLight(L('#ffe2dc'),L('#8d86c9'),.78));
+  const key=new T.DirectionalLight(L('#fff0d8'),1.05);key.position.set(4.5,8,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=4;key.shadow.bias=-.0015;key.shadow.normalBias=.03;
+  Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-3.5,near:1,far:22});scene.add(key);
+  const rim=new T.DirectionalLight(L('#ff9e86'),.45);rim.position.set(-6,3,-5);scene.add(rim);
+
+  {const g=new T.SphereGeometry(60,24,24),p=g.attributes.position,c=[],st=[[-.1,L('#ffc3a8')],[.04,L('#ffc3a8')],[.16,L('#e79ab0')],[.38,L('#8a6fb3')],[.75,L('#3a4a8c')],[1.01,L('#2f3d7a')]];
+   for(let i=0;i<p.count;i++){const y=Math.max(-.1,Math.min(1,p.getY(i)/60));let j=0;while(y>st[j+1][0])j++;const k=st[j][1].clone().lerp(st[j+1][1],(y-st[j][0])/(st[j+1][0]-st[j][0]));c.push(k.r,k.g,k.b)}
+   g.setAttribute('color',new T.Float32BufferAttribute(c,3));scene.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false})));
+   const s=[];for(let i=0;i<110;i++){const a=rnd()*6.28,y=.35+rnd()*.6,q=Math.sqrt(1-y*y);s.push(Math.cos(a)*q*55,y*55,Math.sin(a)*q*55)}
+   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(s,3));scene.add(new T.Points(sg,new T.PointsMaterial({color:'#ffeedd',size:2,sizeAttenuation:false,fog:false,transparent:true,opacity:.75})))}
+  {const g=new T.CircleGeometry(48,48,0,6.2832);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.MeshLambertMaterial({color:L('#c3bbe2')}));m.receiveShadow=true;scene.add(m);
+   const hill=new T.InstancedMesh(sph(1,20,10),new T.MeshLambertMaterial({color:L('#c9c0e4')}),9),M=new T.Matrix4();
+   for(let i=0;i<9;i++){const a=i*.7+.2,d=22+rnd()*7;M.compose(V(Math.sin(a)*d,-.6,Math.cos(a)*d),new T.Quaternion(),V(8+rnd()*4,2.6+rnd()*2,6));hill.setMatrixAt(i,M)}scene.add(hill);
+   const pg=merge([[cyl(.12,.14,.6,6),'#5c3a3a',[0,.3,0]],[con(1,1.5,8),'#3f6b74',[0,1.2,0]],[con(.78,1.3,8),'#4a7b82',[0,1.95,0]],[con(.5,1.1,8),'#dfe3f6',[0,2.7,0]]]),pi=new T.InstancedMesh(pg,matD,34);
+   for(let i=0;i<34;i++){const a=i*.1848+rnd()*.12,d=10+rnd()*9,s=.8+rnd()*.8;M.compose(V(Math.sin(a)*d,0,Math.cos(a)*d),new T.Quaternion(),V(s,s*(1+rnd()*.35),s));pi.setMatrixAt(i,M)}scene.add(pi);
+   const house=new T.Mesh(merge([[box(2.4,1.5,1.9),'#a34a3f',[0,.75,0]],[cyl(.01,1.75,1.15,4),'#f6f4ff',[0,2.05,0],[0,Math.PI/4,0]],[box(.35,.9,.35),'#7d3a3a',[.75,2.2,.1]],[box(.42,.12,.42),'#ffffff',[.75,2.68,.1]],[box(.5,.95,.06),'#5b2c33',[0,.48,.95]],[box(.48,.48,.06),'#ffe08a',[-.75,.85,.95]],[box(.48,.48,.06),'#ffe08a',[.75,.85,.95]],[box(.06,.5,.6),'#ffe08a',[1.2,.85,0]]]),matD);
+   house.position.set(-4.6,0,-8);house.rotation.y=.45;scene.add(house)}
+
+  const shade=(m)=>{m.castShadow=m.receiveShadow=true;return m};
+  {const gift=(x,z,w,h,c,r,ry)=>[[box(w,h,w),c,[x,h/2,z],[0,ry,0]],[box(w*1.02,h*1.02,w*.17),r,[x,h/2,z],[0,ry,0]],[box(w*.17,h*1.02,w*1.02),r,[x,h/2,z],[0,ry,0]],[sph(w*.13,10,8),r,[x-w*.12,h+w*.06,z],[0,0,.5],[1.5,.8,.8]],[sph(w*.13,10,8),r,[x+w*.12,h+w*.06,z],[0,0,-.5],[1.5,.8,.8]]];
+   scene.add(shade(new T.Mesh(merge([[cyl(.13,.17,1.2,10),'#6e432c',[0,.6,0]],[cyl(.42,.32,.42,18),'#c81f3a',[0,.21,0]],[tor(.42,.035),G,[0,.41,0],[Math.PI/2,0,0]],
+    ...gift(-.85,.85,.52,.42,'#2b7de0',W,.4),...gift(.8,.95,.44,.52,'#efb02e','#c81f3a',-.3),...gift(.15,1.25,.36,.28,'#8b52cc',G,.15),...gift(1.35,.25,.38,.34,'#25965a',W,.8),...gift(-1.4,.1,.36,.5,'#f57fae',W,-.5),...gift(-.2,-1.2,.55,.4,'#c81f3a',G,.3),...gift(.9,-.9,.4,.45,'#2b7de0',G,.6)]),matO)));
+   const sm=shade(new T.Mesh(merge([[sph(.5,20,14),W,[0,.42,0]],[sph(.35,18,12),W,[0,1.05,0]],[sph(.25,18,12),W,[0,1.52,0]],[sph(.028,8,6),K,[-.08,1.58,.23]],[sph(.028,8,6),K,[.08,1.58,.23]],[con(.04,.2,8),'#f3762a',[0,1.51,.33],[Math.PI/2,0,0]],[tor(.2,.055),'#c81f3a',[0,1.32,0],[Math.PI/2,0,0]],[box(.11,.32,.06),'#c81f3a',[.12,1.14,.32],[-.15,0,.15]],...[1.12,.98].map(y=>[sph(.03,8,6),K,[0,y,.345]]),[cyl(.26,.26,.035,18),K,[0,1.72,0]],[cyl(.17,.18,.28,18),K,[0,1.87,0]],[cyl(.182,.184,.06,18),'#c81f3a',[0,1.77,0]],[cyl(.016,.02,.6,6),'#6b3f1d',[-.5,1.2,0],[0,0,.9]],[cyl(.016,.02,.6,6),'#6b3f1d',[.5,1.2,0],[0,0,-.9]]]),new T.MeshLambertMaterial({vertexColors:true})));
+   sm.position.set(2.35,0,-.5);sm.rotation.y=.15;scene.add(sm)}
+
+  const BRN=[];
+  {const tiers=17;for(let k=0;k<tiers;k++)for(let q=0;q<2;q++){const v=(k+q*.45)/tiers,r=rad(v),n=Math.round(9+34*(1-v));for(let i=0;i<n;i++){const a=(i+rnd()*.5+q*.5)/n*6.2832+k,l=(.36+.5*(1-v))*(.85+rnd()*.3);BRN.push([v+(rnd()-.5)*.02,a,Math.min(l,r*1.05),.1+.075*(1-v),-.42-.3*rnd()+v*.35,r*(q?.93:1)*(.95+rnd()*.09),.8+rnd()*.38])}}}
+  for(let i=0;i<9;i++)BRN.push([1.03-.012*(i%3),i*.7,.42,.06,1.4,.035+.012*(i%3),1]);
+  const bg=con(1,1,6);bg.translate(0,-.5,0);{const p=bg.attributes.position,c=[];for(let i=0;i<p.count;i++){const k=p.getY(i)>-.1?1.2:.42;c.push(k,k,k)}bg.setAttribute('color',new T.Float32BufferAttribute(c,3))}
+  const N=BRN.length,leaf=shade(new T.InstancedMesh(bg,new T.MeshStandardMaterial({vertexColors:true,roughness:.75,flatShading:true}),N));
+  const sg=con(1,1,6);sg.translate(0,-.5,0);const sn=shade(new T.InstancedMesh(sg,new T.MeshLambertMaterial({color:L('#ffffff')}),N));sn.castShadow=false;
+  const core=new T.Mesh(con(R*.74,H*.9,16),new T.MeshLambertMaterial());core.position.y=Y0+H*.46;
+  {const M=new T.Matrix4(),q=new T.Quaternion(),up=V(0,1,0);BRN.forEach(([v,a,l,w,d,r],i)=>{const dir=V(Math.sin(a)*Math.cos(d),Math.sin(d),Math.cos(a)*Math.cos(d));q.setFromUnitVectors(up,dir);const tip=V(Math.sin(a)*r,Y0+v*H,Math.cos(a)*r);M.compose(tip,q,V(w,l,w));leaf.setMatrixAt(i,M);const j=(i*7919)%N;M.compose(tip.clone().addScaledVector(dir,-.015).add(V(0,w*.42,0)),q,V(w*.8,l*.62,w*.7));sn.setMatrixAt(j,M)})}
+  scene.add(leaf,sn,core);
+  const hit=new T.Mesh(lathe([...Array(13)].map((_,i)=>[rad(i/12)+.06,Y0+i/12*H])),new T.MeshBasicMaterial({side:T.DoubleSide}));hit.updateMatrixWorld();
+
+  const helix=(n,turns,off,ph,sag=0)=>{const p=[];let t=0;const f=t=>{const v=.03+t*.88,a=ph+t*turns*6.2832,r=rad(v)+off;return V(Math.sin(a)*r,Y0+v*H-sag*Math.abs(Math.sin(a*2.5)),Math.cos(a)*r)};
+    const m=2400;let len=0,prev=f(0);const cum=[0];for(let i=1;i<=m;i++){const c=f(i/m);len+=c.distanceTo(prev);cum.push(len);prev=c}
+    let j=0;for(let i=0;i<n;i++){const d=len*i/(n-1);while(j<m&&cum[j]<d)j++;p.push(f(j/m))}return p};
+  const LP=helix(125,7,.05,0),bulb=new T.InstancedMesh(sph(.036,8,6),new T.MeshBasicMaterial(),125);
+  LP.forEach((p,i)=>bulb.setMatrixAt(i,new T.Matrix4().makeTranslation(p.x,p.y,p.z)));LP.forEach((_,i)=>bulb.setColorAt(i,new T.Color(1,1,1)));
+  const gt=document.createElement('canvas');gt.width=gt.height=64;{const x=gt.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(.25,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
+  const tex=new T.CanvasTexture(gt),glg=new T.BufferGeometry().setFromPoints(LP.map(p=>p.clone().multiply(V(1.03,1,1.03))));glg.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(375),3));
+  const glow=new T.Points(glg,new T.PointsMaterial({map:tex,size:.42,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));scene.add(bulb,glow);
+  const twinkle=t=>{const cs=LC[S.light].map(L);if(!cs.length)return;const c=glg.attributes.color,k=new T.Color();for(let i=0;i<125;i++){const b=still?.8:.55+.45*Math.sin(t*2.2+i*1.7);k.copy(cs[i%cs.length]).multiplyScalar(.5+b*.6);bulb.setColorAt(i,k);k.copy(cs[i%cs.length]).multiplyScalar(b*.75);c.setXYZ(i,k.r,k.g,k.b)}c.needsUpdate=true;bulb.instanceColor.needsUpdate=true};
+
+  const gar=new T.Group();scene.add(gar);
+  const garland=()=>{gar.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});gar.clear();if(!S.gar)return;const c=L(COL[S.garc][1]),mat=new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.35,envMap:env,side:T.DoubleSide,flatShading:S.gar==2}),M=new T.Matrix4();
+    if(S.gar==1){const p=helix(330,5,.07,1.5,.07),m=new T.InstancedMesh(sph(.036,8,6),mat,330);p.forEach((q,i)=>m.setMatrixAt(i,M.makeTranslation(q.x,q.y,q.z)));gar.add(m)}
+    if(S.gar==2){const p=helix(900,5,.06,1.5,.07),m=new T.InstancedMesh(con(.022,.17,3),mat,900);p.forEach((q,i)=>m.setMatrixAt(i,M.compose(q,new T.Quaternion().setFromEuler(new T.Euler(rnd()*6,rnd()*6,rnd()*6)),V(1,1,1))));gar.add(m)}
+    if(S.gar==3){const p=helix(360,4,.08,1.5,.05),a=[],ix=[];p.forEach((q,i)=>{a.push(q.x,q.y+.075,q.z,q.x*1.02,q.y-.075,q.z*1.02);if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.setIndex(ix);g.computeVertexNormals();gar.add(new T.Mesh(g,mat))}
+    gar.children.forEach(m=>m.castShadow=true)};
+
+  const cache={},geo=(t,c)=>cache[t+'-'+c]||(cache[t+'-'+c]=merge(MAKE[t](COL[c][1])));
+  const orn=new T.Group(),topG=new T.Group();topG.position.y=Y0+H+.16;scene.add(orn,topG);
+  const at=([t,c,a,h])=>{const A=a/64*6.2832,v=h/63*.94,r=rad(v)+.1;return[Math.sin(A)*r,Y0+v*H-.03,Math.cos(A)*r,A]};
+  const last={};
+  rebuild=(pop)=>{
+    if(last.tree!==S.tree){const b=new T.Color('#'+S.tree),k=new T.Color();BRN.forEach((x,i)=>{k.copy(b).offsetHSL((x[6]-1)*.03,0,(x[6]-1)*.13).convertSRGBToLinear();leaf.setColorAt(i,k)});leaf.instanceColor.needsUpdate=true;core.material.color.copy(b).convertSRGBToLinear().multiplyScalar(.28)}
+    sn.count=[0,Math.round(N*.22),Math.round(N*.62)][S.snow];
+    bulb.visible=glow.visible=S.light>0;twinkle(0);
+    if(last.g!==S.gar+'-'+S.garc)garland();
+    if(last.t!==S.top+'-'+S.topc){topG.children.forEach(m=>m.geometry.dispose());topG.clear();if(S.top){const m=shade(new T.Mesh(merge(TOPM[S.top](COL[S.topc][1])),matO));m.scale.setScalar(S.top==2?1.75:1.9);if(S.top==6)m.position.y=-.06;topG.add(m)}}
+    last.tree=S.tree;last.g=S.gar+'-'+S.garc;last.t=S.top+'-'+S.topc;
+    orn.clear();S.o.forEach((o,i)=>{const m=shade(new T.Mesh(geo(o[0],o[1]),matO)),[x,y,z,A]=at(o);m.position.set(x,y,z);m.rotation.y=A;m.scale.setScalar(1.12);if(pop!=null&&i>=pop&&!still)m.userData.t=performance.now()+(i-pop)*40;orn.add(m)});
+    renderer.shadowMap.needsUpdate=true;dirty=true;
+  };
+
+  const nf=220,fp=new Float32Array(nf*3);for(let i=0;i<nf;i++){fp[i*3]=(rnd()-.5)*13;fp[i*3+1]=rnd()*8;fp[i*3+2]=(rnd()-.5)*13}
+  const fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(fp,3));scene.add(new T.Points(fg,new T.PointsMaterial({map:tex,color:'#ffffff',size:.13,transparent:true,depthWrite:false,opacity:.95})));
+
+  let yaw=-.25,pitch=.1,zoom=1,vy=0,dirty=true,idle=performance.now(),w=0,h=0;
+  const place=()=>{const a=cam.aspect,k=Math.tan(cam.fov*Math.PI/360),d=Math.max(6.1/(2*k),4.1/(2*k*a))*zoom+.8;cam.position.set(Math.sin(yaw)*Math.cos(pitch)*d,2.75+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(0,2.78,0)};
+  const size=()=>{w=$('stage').clientWidth;h=$('stage').clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true};
+  const draw=()=>{place();renderer.render(scene,cam);dirty=false};
+
+  const ts=new T.Scene(),tc=new T.PerspectiveCamera(28,1,.1,10);tc.position.set(.28,.12,1.12);tc.lookAt(0,0,0);ts.add(new T.HemisphereLight('#ffffff',L('#c9a9c9'),.9));{const d=new T.DirectionalLight('#ffffff',.9);d.position.set(1,2,2);ts.add(d)}
+  view.thumbs=()=>{renderer.setPixelRatio(1);renderer.setSize(104,104,false);renderer.setClearColor(0,0);const m=new T.Mesh(geo(0,col),matO);ts.add(m);
+    document.querySelectorAll('#orn canvas').forEach((c,i)=>{m.geometry=geo(i,col);ts.background=new T.Color(i==sel&&!erasing?'#c81f3a':'#f8dfe0');renderer.render(ts,tc);c.getContext('2d').drawImage(renderer.domElement,0,0,104,104)});ts.remove(m);size();draw()};
+  view.shot=()=>new Promise(r=>{renderer.setPixelRatio(1);renderer.setSize(1080,1350,false);cam.aspect=.8;cam.updateProjectionMatrix();draw();$('cv').toBlob(b=>{size();draw();r(b)},'image/png')});
+
+  const ptr=new Map();let moved=0,pinch=0;const cv=$('cv');
+  const tap=e=>{const b=cv.getBoundingClientRect(),rc=new T.Raycaster();rc.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+    if(document.body.classList.contains('photo')){photo(false);return}
+    if(erasing){let bi=-1,bd=.34;const near=V(0,0,0);S.o.forEach((o,i)=>{const p=V(...at(o).slice(0,3)),d=rc.ray.distanceToPoint(p);rc.ray.closestPointToPoint(p,near);const front=p.x*rc.ray.direction.x+p.z*rc.ray.direction.z<.35;if(front&&d<bd){bd=d;bi=i}});if(bi>=0){keep();S.o.splice(bi,1);done()}else toast('Ketuk tepat di hiasannya');return}
+    const x=rc.intersectObject(hit)[0];if(!x)return;const v=(x.point.y-Y0)/H;let a=Math.atan2(x.point.x,x.point.z)/6.2832*64;a=((Math.round(a)%64)+64)%64;put(a,Math.max(1,Math.min(60,Math.round(v/.94*63))))};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size==1)moved=0;pinch=0;vy=0;idle=performance.now()});
+  cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);idle=performance.now();
+    if(ptr.size==2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.max(.45,Math.min(1.5,zoom*pinch/d));pinch=d;moved=99}else if(moved>8){vy=-dx*.008;yaw+=vy;pitch=Math.max(-.12,Math.min(.6,pitch+dy*.005))}dirty=true});
+  const up=(e,ok)=>{if(!ptr.delete(e.pointerId))return;if(ok&&moved<=8&&!ptr.size)tap(e);idle=performance.now()};
+  cv.addEventListener('pointerup',e=>up(e,true));cv.addEventListener('pointercancel',e=>up(e,false));
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(1.5,zoom*(1+e.deltaY*.001)));dirty=true},{passive:false});
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:-.2,ArrowRight:.2}[e.key];if(k){yaw+=k;idle=performance.now();dirty=true}});
+  view.front=()=>((Math.round((yaw+(Math.random()-.5)*1.5)/6.2832*64)%64)+64)%64;
+
+  let pt=0,on=true;
+  const loop=t=>{requestAnimationFrame(loop);const anim=orn.children.some(m=>m.userData.t),fast=ptr.size||anim||Math.abs(vy)>.0005;if(!on||document.hidden||(!fast&&t-pt<31)||(still&&!dirty&&!anim))return;const dt=Math.min(.05,(t-pt)/1000);pt=t;
+    if(!ptr.size){yaw+=vy;vy*=.93;if(!still&&t-idle>3500)yaw+=dt*.16}
+    let end=false;orn.children.forEach(m=>{if(!m.userData.t)return;const q=(performance.now()-m.userData.t)/380;if(q>=1){m.scale.setScalar(1.12);m.userData.t=0;end=true}else{const s=q<0?.001:1+2.7*Math.pow(q-1,3)+1.7*Math.pow(q-1,2);m.scale.setScalar(1.12*Math.max(.001,s))}});if(end)renderer.shadowMap.needsUpdate=true;
+    if(!still){for(let i=0;i<nf;i++){fp[i*3+1]-=dt*(.35+(i%5)*.07);fp[i*3]+=Math.sin(t*.0007+i)*dt*.12;if(fp[i*3+1]<0)fp[i*3+1]=8}fg.attributes.position.needsUpdate=true;twinkle(t/1000)}
+    draw()};
+  start=()=>{size();rebuild();view.thumbs();const ro=new ResizeObserver(()=>{size();draw()});ro.observe($('stage'));requestAnimationFrame(loop)};
+  view.set=(a,p,z)=>{yaw=a;pitch=p;zoom=z;idle=1e12;draw()};view.stop=v=>on=!v;window.__v=view;
+}
+
+const persist=()=>{try{localStorage.setItem('pohon-natal',encode())}catch(e){}};
+const keep=()=>{hist.push(encode());if(hist.length>60)hist.shift()};
+const done=pop=>{rebuild(pop);ui();persist()};
+const put=(a,h)=>{if(S.o.length>=MAX)return toast('Pohonnya sudah penuh, maksimal '+MAX+' hiasan');keep();S.o.push([sel,col,a,h]);done(S.o.length-1)};
+const photo=v=>{document.body.classList.toggle('photo',v);if(v)$('cv').focus({preventScroll:true})};
+
+const swatch=(id,list,get,set)=>{$(id).innerHTML=list.map(([n,c],i)=>`<button aria-label="${n}" title="${n}" data-i="${i}"><i style="background:${c}"></i></button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.i)};return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',get()===i))};
+const chips=(id,list,get,set)=>{$(id).innerHTML=list.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.i)};return()=>get&&$(id).querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',get()===i))};
+const setk=k=>i=>{keep();S[k]=i;done()};
+$('orn').innerHTML=NAMES.map((n,i)=>`<button data-i="${i}"><canvas width="104" height="104"></canvas>${n}</button>`).join('');
+const thumbs=()=>view.thumbs&&view.thumbs();
+$('orn').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;erasing=false;ui();thumbs();toast('Ketuk pohon untuk memasang '+NAMES[sel].toLowerCase())};
+const syncs=[
+  swatch('s-col',COL,()=>col,i=>{col=i;ui();thumbs()}),
+  swatch('s-tree',TREE,()=>TREE.findIndex(t=>t[1]==='#'+S.tree),i=>{keep();S.tree=TREE[i][1].slice(1);done()}),
+  swatch('s-topc',COL,()=>S.topc,setk('topc')),swatch('s-garc',COL,()=>S.garc,setk('garc')),
+  chips('c-snow',SNOW,()=>S.snow,setk('snow')),chips('c-top',TOP,()=>S.top,setk('top')),chips('c-light',LIGHT,()=>S.light,setk('light')),chips('c-gar',GAR,()=>S.gar,setk('gar')),
+  chips('c-theme',THEMES.map(t=>t[0]),null,i=>{keep();seed=1+Math.floor(Math.random()*1e9);theme(i);done(0)})
+];
+$('s-tree').insertAdjacentHTML('beforeend','<label title="Warna bebas"><i style="background:conic-gradient(#e33,#fc3,#3c5,#3bf,#94f,#e33)"></i><input type="color" id="free" aria-label="Pilih warna bebas" value="#1f7a48"></label>');
+let fk=0;$('free').oninput=e=>{if(!fk){keep();fk=1}S.tree=e.target.value.slice(1).toLowerCase();done()};$('free').onchange=()=>fk=0;
+
+const card=()=>{
+  const hue=(()=>{const n=parseInt(S.tree,16),r=n>>16,g=n>>8&255,b=n&255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<75)return'⬛';if(mx-mn<35)return mx>150?'⬜':'⬛';let h=mx==r?((g-b)/(mx-mn)+6)%6:mx==g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h*=60;if(h>310&&mx>200&&mn>90)return'🌸';return h<18||h>335?'🟥':h<34?'🟧':h<65?'🟨':h<170?'🟩':h<250?'🟦':'🟪'})();
+  const sky=hue==='🟦'||hue==='⬛'?'🌌':'🟦',rows=[1,3,5,3,5,7,5,7,9],g=[];
+  g.push([...Array(9)].map((_,i)=>i==4?['🎄','⭐','👼','❄️','🎀','❤️','🎅'][S.top]:i==1||i==7?'❄️':sky));
+  const cells=rows.map(n=>[...Array(9)].map((_,i)=>Math.abs(i-4)<=(n-1)/2?hue:sky));
+  const free=cells.flatMap((r,y)=>r.map((_,x)=>[y,x]).filter(([,x])=>r[x]===hue)),pick=[...S.o],m=Math.min(17,pick.length),use=[...Array(m)].map((_,i)=>pick[Math.floor(i*pick.length/m)]).sort((a,b)=>b[3]-a[3]);
+  use.forEach(([t,c],i)=>{const [y,x]=free[Math.floor((i+.5)/m*free.length)];cells[y][x]=t==0?BALL[c]:EMO[t]});
+  g.push(...cells,[...Array(9)].map((_,i)=>i==4?'🟫':i==2||i==6?'🎁':'⬜'));
+  return g.map(r=>r.join('')).join('\n');
+};
+const text=()=>{const to=$('to').value.trim(),m=$('msg').value.trim();return[(to?'Untuk '+to+'\n':'')+card(),m,SITE?'Buka pohonnya, putar, lalu tambah hiasanmu:\n'+SITE+'#'+encode():''].filter(Boolean).join('\n\n')};
+const ui=()=>{syncs.forEach(f=>f());$('orn').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===sel&&!erasing));$('erase').setAttribute('aria-pressed',erasing);const t=text();$('prev').textContent=t;$('wa').href='https://wa.me/?text='+encodeURIComponent(t)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>{const s=x===b;x.setAttribute('aria-selected',s);$('p-'+x.dataset.t).hidden=!s})};
+$('undo').onclick=()=>{const p=decode(hist.pop());if(!p)return toast('Belum ada yang bisa diurungkan');S=p;done()};
+$('erase').onclick=()=>{erasing=!erasing;ui();thumbs();toast(erasing?'Ketuk hiasan yang mau dilepas':'Ketuk pohon untuk memasang hiasan')};
+$('photo').onclick=()=>photo(true);
+addEventListener('keydown',e=>{if(e.key==='Escape')photo(false)});
+$('add').onclick=()=>put(view.front?view.front():0,Math.round(4+Math.pow(Math.random(),1.5)*48));
+$('many').onclick=()=>{if(S.o.length>=MAX)return toast('Pohonnya sudah penuh, maksimal '+MAX+' hiasan');keep();seed=1+Math.floor(Math.random()*1e9);const n=S.o.length;fill(10,[...Array(20).keys()],[0,1,2,3,4,5,6,7]);done(n)};
+$('clear').onclick=()=>{keep();S.o=[];done();toast('Pohon kosong. Tekan Urungkan kalau berubah pikiran')};
+$('to').oninput=$('msg').oninput=ui;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());toast('Pesan tersalin, tinggal tempel di WhatsApp')}catch(e){const r=document.createRange();r.selectNodeContents($('prev'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Teksnya sudah dipilih, tekan salin')}};
+const C=window.claude;
+if(C&&C.use&&view.shot)C.use('downloads').then(d=>{if(!d)return;$('save').hidden=false;$('save').onclick=async()=>{try{await d.save({filename:'pohon-natal.png',data:await view.shot()})}catch(e){toast('Fotonya belum tersimpan. Coba Mode foto lalu screenshot')}}}).catch(()=>{});
+
+if(!C&&view.shot){$('save').hidden=false;$('save').onclick=async()=>{const b=await view.shot(),f=new File([b],'pohon-natal.png',{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
+
+const boot=d=>{
+  const fromHash=decode((location.hash||'').slice(1));let saved=null;try{saved=decode(localStorage.getItem('pohon-natal'))}catch(e){}
+  const hot=d&&decode(d.code);
+  if(hot){S=hot;$('to').value=d.to||'';$('msg').value=d.msg||''}else if(fromHash)S=fromHash;else if(saved)S=saved;else theme(0);
+  ui();toast(fromHash&&!hot?'Ini pohon kiriman. Ketuk untuk menambah hiasanmu':'Ketuk pohon untuk memasang, geser untuk memutar',5000);start();
+};
+addEventListener('hashchange',()=>{const p=decode(location.hash.slice(1));if(p){keep();S=p;done()}});
+const hot=C&&C.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({code:encode(),to:$('to').value,msg:$('msg').value}));
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
